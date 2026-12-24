@@ -17,9 +17,10 @@ use App\Models\User;
 use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class MediExpressController extends Controller
 {
@@ -139,6 +140,16 @@ class MediExpressController extends Controller
             ->with('success', "Exigence d’ordonnance de « {$medication->name} » mise à jour.");
     }
 
+    public function showPrescriptionFile(Prescription $prescription): StreamedResponse
+    {
+        abort_unless($prescription->file_path && Storage::disk('local')->exists($prescription->file_path), 404);
+
+        return Storage::disk('local')->response($prescription->file_path, $prescription->original_filename, [
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
     public function updatePrescription(Request $request, Prescription $prescription): RedirectResponse
     {
         $validated = $request->validate([
@@ -158,11 +169,11 @@ class MediExpressController extends Controller
 
         if ($request->hasFile('prescription_file')) {
             if ($prescription->file_path) {
-                Storage::disk('public')->delete($prescription->file_path);
+                Storage::disk('local')->delete($prescription->file_path);
             }
 
             $file = $request->file('prescription_file');
-            $data['file_path'] = $file->store('prescriptions', 'public');
+            $data['file_path'] = $file->store('prescriptions', 'local');
             $data['original_filename'] = $file->getClientOriginalName();
         }
 

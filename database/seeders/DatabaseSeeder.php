@@ -352,6 +352,8 @@ class DatabaseSeeder extends Seeder
             }
         }
 
+        $this->call(GabonCatalogSeeder::class);
+
         unset($admin, $pharmacist);
     }
 }

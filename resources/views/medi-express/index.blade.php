@@ -459,11 +459,9 @@
                 </div>
             </div>
             <nav class="api-links" aria-label="Navigation et Endpoints API">
-                <a class="chip-link" href="{{ route('storefront.index') }}">Boutique client</a>
-                <a class="chip-link" href="{{ route('storefront.track') }}">Suivi</a>
                 <a class="chip-link" href="/api/v1/summary" target="_blank">API Summary</a>
                 <span class="muted" style="padding:0 4px;">{{ auth()->user()?->name }}</span>
-                <form method="POST" action="{{ route('auth.logout') }}" style="margin:0;">
+                <form method="POST" action="{{ route('logout') }}" style="margin:0;">
                     @csrf
                     <button type="submit" class="btn btn-secondary btn-sm">Déconnexion</button>
                 </form>
@@ -707,7 +705,7 @@
                                 <td>{{ $prescription->medications_text ?: '—' }}</td>
                                 <td>
                                     @if ($prescription->file_path)
-                                        <a href="{{ asset('storage/'.$prescription->file_path) }}" target="_blank" class="muted">
+                                        <a href="{{ route('medi-express.prescriptions.file', $prescription) }}" target="_blank" class="muted">
                                             {{ $prescription->original_filename ?: 'Voir le fichier' }}
                                         </a>
                                     @else
@@ -1076,8 +1074,6 @@
             <div>
                 <div class="footer-title">Navigation</div>
                 <ul class="footer-links">
-                    <li><a href="{{ route('storefront.index') }}">Boutique client</a></li>
-                    <li><a href="{{ route('storefront.track') }}">Suivi de commande</a></li>
                     <li><a href="{{ route('medi-express.admin') }}">Tableau de bord Admin</a></li>
                     <li><a href="/up" target="_blank">État du serveur (/up)</a></li>
                 </ul>
