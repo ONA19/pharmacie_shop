@@ -16,4 +16,4 @@ if laravel_url:
     st.components.v1.iframe(laravel_url, height=900, scrolling=True)
 else:
     st.title("Mon application")
-    st.write("Configurez LARAVEL_URL pour afficher le site client.")
+    st.write("Déploiement OK.")

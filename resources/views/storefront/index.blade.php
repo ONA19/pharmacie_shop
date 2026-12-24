@@ -563,12 +563,16 @@ nav{background:var(--green-dark);padding:0 2rem;height:64px;display:flex;align-i
         </div>
         <div class="scan-area" onclick="document.getElementById('file-upload').click()">
           <input type="file" id="file-upload" name="prescription_file" class="file-upload" accept="image/*,.pdf" onchange="handleScan(this)">
+          <input type="file" id="camera-upload" class="file-upload" accept="image/*" capture="environment" onchange="handleCameraScan(this)">
           <div class="scan-icon">
             <svg width="28" height="28" fill="none" stroke="var(--green)" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
           </div>
           <div class="scan-title">Cliquez pour uploader votre ordonnance</div>
           <div class="scan-sub">Formats acceptés : JPG, PNG, PDF — Max 10 Mo</div>
         </div>
+        <button type="button" class="btn-full" style="margin-top:0.75rem;" onclick="event.stopPropagation();document.getElementById('camera-upload').click();">
+          Scanner avec l’appareil photo
+        </button>
         <div class="upload-preview" id="upload-preview">
           <svg width="14" height="14" fill="none" stroke="var(--green)" stroke-width="2" style="margin-right:6px;vertical-align:middle;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
           <span id="upload-name">Fichier chargé</span>
@@ -1091,6 +1095,15 @@ function handleScan(input){
   document.getElementById('upload-preview').style.display = 'block';
   document.getElementById('upload-name').textContent = input.files[0].name;
   showToast('Fichier prêt — cliquez sur Soumettre l\'ordonnance');
+}
+
+function handleCameraScan(input){
+  if(!input.files || !input.files[0]) return;
+  const dataTransfer = new DataTransfer();
+  dataTransfer.items.add(input.files[0]);
+  const fileInput = document.getElementById('file-upload');
+  fileInput.files = dataTransfer.files;
+  handleScan(fileInput);
 }
 
 function renderDonors(filter){
